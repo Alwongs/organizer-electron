@@ -1,0 +1,70 @@
+.rem-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    padding: 0;
+}
+
+.reminder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 40px 40px 40px;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.reminder-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.rem-info h3 {
+    margin: 0 0 4px 0;
+    font-weight: 500;
+    color: var(--text-main); 
+}
+
+.rem-info p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.rem-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.rem-actions button {
+    background: #f1f5f9;
+    border: none;
+    padding: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rem-actions button:hover {
+    background: #e2e8f0;
+    transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+    .reminder-list {
+        padding: 16px;
+    }
+}

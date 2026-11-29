@@ -1,0 +1,33 @@
+# Зависимости (их не нужно хранить в репозитории, они скачиваются через npm install)
+node_modules/
+
+# Собранные версии приложения
+dist/
+release/
+
+# Локальные базы данных (у каждого разработчика они свои)
+*.db
+*.db-wal
+*.db-shm
+server/server_data.db
+
+# Файлы окружения (секретные ключи, токены)
+.env
+.env.local
+
+# Логи
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Системный мусор (Windows, macOS)
+.DS_Store
+Thumbs.db
+
+# Настройки редакторов
+.vscode/
+.idea/
+
+Z____CMD.txt
+Z____HELP.txt
+nice-melodic-sound.mp3

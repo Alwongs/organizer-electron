@@ -1,0 +1,76 @@
+.task-card {
+    padding: 0 20px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    cursor: grab;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s ease, opacity 0.2s ease;
+    position: relative;
+    user-select: none;
+    transform: none;
+    filter: none;
+}
+
+.task-card:active {
+    cursor: grabbing;
+}
+
+.task-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    z-index: 2;
+}
+
+.task-card.dragging {
+    opacity: 0.4;
+    transform: scale(0.98);
+}
+
+.task-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.task-title {
+    flex-grow: 1;
+    font-size: 1.1rem;
+    word-break: break-word;
+    font-weight: 700;
+    pointer-events: none;
+    text-shadow: none;
+    transform: none;
+    text-rendering: auto;
+}
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+}
+
+.card-btn {
+    background: rgba(255, 255, 255, 0.6);
+    border: none;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.card-btn:hover {
+    background: rgba(255, 255, 255, 0.95);
+    transform: scale(1.05);
+}
+
+.card-btn svg {
+    pointer-events: none;
+}

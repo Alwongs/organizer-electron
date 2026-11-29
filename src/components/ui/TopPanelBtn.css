@@ -1,0 +1,39 @@
+.top-panel-btn {
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 3px 1px rgba(0, 0, 0, 0.1);
+    color: #1e293b;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+
+.top-panel-btn:hover:not(:disabled) {
+    background: #fff;
+    transform: translateY(-2px);
+}
+
+.top-panel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.top-panel-btn svg {
+    pointer-events: none;
+}
+
+.top-panel-btn--primary {
+    background: #fff;
+    color: #4a90e2;
+    /* box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); */
+}
+
+.top-panel-btn--primary:hover:not(:disabled) {
+    background: #f0f8ff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}

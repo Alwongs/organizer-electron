@@ -1,0 +1,53 @@
+.sidebar-btn {
+    position: relative;
+    overflow: hidden;
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.03); /* Почти прозрачный фон */
+    color: #8b9dc3;
+    border: 1px solid rgba(0, 229, 255, 0.2); /* Тонкая бирюзовая рамка */
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.sidebar-btn:hover:not(:disabled) {
+    background: rgba(0, 229, 255, 0.1);
+    color: #00e5ff;
+    border-color: #00e5ff;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.3); /* Неоновое свечение */
+}
+
+.sidebar-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Контент внутри кнопки */
+.sidebar-btn > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Офлайн-состояние */
+.sidebar-btn.offline {
+    border-color: #ff4757;
+    color: #ff4757;
+}
+.sidebar-btn.offline:hover:not(:disabled) {
+    background: rgba(255, 71, 87, 0.1);
+    box-shadow: 0 0 10px rgba(255, 71, 87, 0.3);
+}
+
+/* Спиннер */
+.sidebar-btn .spinning {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}

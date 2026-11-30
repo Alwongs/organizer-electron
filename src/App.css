@@ -52,22 +52,17 @@
     to { transform: rotate(360deg); }
 }
 
-/* ... ваши существующие стили ... */
-
 .app-layout {
     display: flex;
     height: 100vh;
-    position: relative; /* Важно для позиционирования оверлея */
-    overflow: hidden;
 }
 
 .main-content {
     flex-grow: 1;
     overflow-y: auto;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background: #42689a; /* Глубокий синий фон как на фото */
     display: flex;
     flex-direction: column;
-    /* padding: 0; <-- здесь должно быть пусто или 0 */
 }
 
 /* Оверлей (затемнение) */

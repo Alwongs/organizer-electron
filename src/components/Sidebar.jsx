@@ -1,9 +1,10 @@
-import { IconClose } from './ui/Icons';
 import './Sidebar.css';
+import { IconClose } from './ui/Icons';
+import SidebarActions from './ui/SidebarActions';
 
 export default function Sidebar({ activeApp, setActiveApp, onSync, isSyncing, isOffline, onOpenSettings, isOpen, onClose }) {
     const menuItems = [
-        { id: 'dashboard', label: 'Главная', icon: '🏠' },
+        // Удалили пункт { id: 'dashboard', label: 'Главная', icon: '🏠' }
         { id: 'tasks', label: 'Список задач', icon: '📋' },
         { id: 'reminders', label: 'Напоминания', icon: '⏰' },
     ];
@@ -11,7 +12,14 @@ export default function Sidebar({ activeApp, setActiveApp, onSync, isSyncing, is
     return (
         <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
             <div className="sidebar-header">
-                <div className="sidebar-logo">Organizer</div>
+                <button 
+                    className="sidebar-logo" 
+                    onClick={() => setActiveApp('dashboard')}
+                    title="На главную"
+                >
+                    Organizer
+                </button>
+                
                 <button className="mobile-close-btn" onClick={onClose}>
                     <IconClose size={24} />
                 </button>
@@ -31,24 +39,23 @@ export default function Sidebar({ activeApp, setActiveApp, onSync, isSyncing, is
             </nav>
             
             <div className="sidebar-footer">
-                {isOffline && <div className="offline-badge">⚠️ Офлайн-режим</div>}
+                {/* ... офлайн-индикатор и кнопки ... */}
+                {isOffline && (
+                    <>
+                        <div className="sidebar-divider"></div>
+                        <div className="offline-indicator">
+                            <span className="offline-dot"></span>
+                            <span>Нет связи с сервером</span>
+                        </div>
+                    </>
+                )}
                 
-                <button 
-                    className={`sync-btn ${isSyncing ? 'syncing' : ''} ${isOffline ? 'offline' : ''}`} 
-                    onClick={onSync}
-                    disabled={isSyncing}
-                >
-                    <div className="sync-progress-bar"></div>
-                    <span className="sync-content">
-                        <span className={`sync-icon ${isSyncing ? 'spinning' : ''}`}>🔄</span>
-                        {isSyncing ? 'Синхронизация...' : (isOffline ? 'Повторить' : 'Синхронизировать')}
-                    </span>
-                </button>
-
-                <button className="settings-nav-btn" onClick={onOpenSettings}>
-                    <span className="nav-icon">⚙️</span>
-                    Настройки
-                </button>
+                <SidebarActions 
+                    isSyncing={isSyncing}
+                    isOffline={isOffline}
+                    onSync={onSync}
+                    onSettings={onOpenSettings}
+                />
             </div>
         </aside>
     );

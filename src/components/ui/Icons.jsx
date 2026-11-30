@@ -99,3 +99,10 @@ export const IconCopy = (props) => (
         <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
     </IconWrapper>
 );
+
+// В конец файла Icons.jsx
+export const IconActions = (props) => (
+    <IconWrapper {...props}>
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+    </IconWrapper>
+);

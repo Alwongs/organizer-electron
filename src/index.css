@@ -5,10 +5,25 @@
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-
 :root {
-    --text-main: #2c3e50; /* Основной цвет текста */
-    --text-muted: #64748b; /* Для второстепенного текста (дат, подписей) */
+    --primary: #00e5ff; /* Заменили синий на неоновый бирюзовый */
+    --primary-hover: rgba(0, 229, 255, 0.1);
+    --danger: #ff4757;
+    --text-main: #8b9dc3;
+    --bg-main: #1e2a35;
+    --panel-bg: rgba(30, 42, 53, 0.8);
+    --panel-border: rgba(0, 229, 255, 0.2);
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
+
+
+/* :root {
+    --text-main: #2c3e50;
+    --text-muted: #64748b;
 }
 
 body {
@@ -16,7 +31,7 @@ body {
     color: var(--text-main); 
     height: 100vh;
     overflow: hidden;
-}
+} */
 
 /* Общие кнопки */
 .btn-primary {

@@ -9,69 +9,114 @@
 .dashboard-content {
     flex-grow: 1;
     overflow-y: auto;
-    padding: 20px 40px 40px 40px;
+    padding: 30px 40px 60px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
 }
 
+/* Контейнер для всех секций (базовая линия таймлайна) */
 .dashboard-sections {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 44px;
-    padding-bottom: 50px;
+    gap: 30px;
 }
 
+/* Вертикальная линия таймлайна */
+.dashboard-sections::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 0;
+    left: 8px; /* Сдвиг линии влево */
+    width: 2px;
+    background: rgba(255, 255, 255, 0.3); /* Полупрозрачная белая линия */
+    z-index: 1;
+}
+
+.dash-section {
+    position: relative;
+    padding-left: 30px; /* Отступ от линии */
+}
+
+/* Точка на линии для каждой секции */
+.dash-section::before {
+    content: '';
+    position: absolute;
+    left: 3px; /* Центрируем точку на линии */
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff; /* Белая точка */
+    z-index: 2;
+}
+
+/* Заголовки секций (TODAY TASK) */
 .dash-section h2 {
-    /* border: 1px solid red; */
-    text-align: center;
-    font-size: 0.8rem;
-    margin-bottom: 10px;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
     text-transform: uppercase;
     letter-spacing: 1px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7); /* Светлый полупрозрачный текст */
 }
 
 .dash-section-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
 }
 
+.dash-section-box {
+    display: flex;
+    flex-direction: column;    
+    gap: 12px;
+}
+
+/* БЕЛЫЕ Карточки */
 .dash-event-card {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #fff;
-    padding: 10px 16px;
-    border-radius: 8px;
-    border-left: 6px solid #ccc;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-    transition: box-shadow 0.2s;
+    background: #ffffff; /* Белый фон */
+    padding: 8px 20px;
+    border-radius: 10px; /* Скругления как на фото */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: box-shadow 0.2s, transform 0.1s;
+    cursor: default;
 }
 
 .dash-event-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+    transform: translateY(-1px);
 }
 
 .dash-card-info h4 {
-    margin: 0 0 2px 0;
-    color: var(--text-main); 
-    font-size: 1.05rem;
+    /* margin: 0 0 4px 0; */
+    color: #1e293b; /* Темный текст заголовка */
+    font-size: 1.2rem;
+    font-weight: 600;
 }
 
 .dash-card-info span {
     font-size: 0.8rem;
-    color: var(--text-muted); 
+    color: #64748b; /* Серый текст для даты */
 }
 
 .dash-card-actions {
     display: flex;
-    gap: 6px;
+    gap: 8px;
 }
 
 .dash-card-actions button {
     background: #f1f5f9;
     border: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -81,11 +126,12 @@
 
 .dash-card-actions button:hover {
     background: #e2e8f0;
-    transform: scale(1.1);
+    transform: scale(1.05);
 }
 
+/* Мобильная адаптация */
 @media (max-width: 768px) {
     .dashboard-content {
-        padding: 16px;
+        padding: 20px;
     }
 }

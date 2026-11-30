@@ -74,6 +74,7 @@ function createWindow() {
     mainWindow = new BrowserWindow({
         width: 1200, height: 800,
         minWidth: 600, minHeight: 600,
+        autoHideMenuBar: true,
         show: !isHidden, // <-- Если автозапуск, не показываем окно сразу
         webPreferences: { 
             preload: path.join(__dirname, 'preload.js'), 
@@ -143,6 +144,8 @@ function setupAutoLaunch() {
 
 // --- Инициализация ---
 app.whenReady().then(() => {
+    // Убираем системное меню полностью
+Menu.setApplicationMenu(null);
     setupAutoLaunch(); // Настраиваем автозапуск
     createWindow();
     createTray();

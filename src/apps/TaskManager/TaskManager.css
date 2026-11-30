@@ -1,4 +1,3 @@
-/* Оставляем только то, что относится к самому приложению */
 .tm-wrapper {
     display: flex;
     flex-direction: column;
@@ -6,9 +5,7 @@
     width: 100%;
     min-height: 100%;
     padding: 0;
-    color: #2c3e50;
-    -webkit-font-smoothing: auto;
-    -moz-osx-font-smoothing: auto;
+    color: #fff; /* Текст на синем фоне должен быть белым */
 }
 
 .app-container {

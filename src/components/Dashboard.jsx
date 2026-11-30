@@ -3,17 +3,20 @@ import './Dashboard.css';
 import TopPanel from './ui/TopPanel';
 import TopPanelActions from './ui/TopPanelActions';
 import Modal from './ui/Modal';
-import { IconSkip, IconCopy, IconEdit, IconDelete } from './ui/Icons';
+import { IconSkip, IconCopy, IconEdit, IconDelete, IconAdd } from './ui/Icons';
 
 export default function Dashboard({ syncTrigger, onBackgroundSync, onToggleSidebar }) {
     const [reminders, setReminders] = useState([]);
-    const [settings, setSettings] = useState({ colors: { past: '#94a3b8', today: '#ef4444', tomorrow: '#f97316', week: '#3b82f6' } });
+    const [settings, setSettings] = useState({ 
+        colors: { past: '#94a3b8', today: '#ef4444', tomorrow: '#f97316', week: '#3b82f6' } 
+    });
     
-    // Состояния для редактирования
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    // Состояния для модалки события (создание/редактирование)
+    const [isEventModalOpen, setIsEventModalOpen] = useState(false);
     const [editingRem, setEditingRem] = useState(null);
     const [editTitle, setEditTitle] = useState('');
     const [editDesc, setEditDesc] = useState('');
+    const [editType, setEditType] = useState('once');
     const [editDate, setEditDate] = useState('');
 
     // Состояние для настроек цветов
@@ -79,30 +82,67 @@ export default function Dashboard({ syncTrigger, onBackgroundSync, onToggleSideb
         alert('Скопировано в Список задач!');
     };
 
-    const openEdit = (rem) => {
+    // --- Логика модалки создания/редактирования ---
+    const openEventModal = (rem = null) => {
         setEditingRem(rem);
-        setEditTitle(rem.title);
-        setEditDesc(rem.description || '');
-        const d = new Date(rem.eventDate);
-        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-        setEditDate(d.toISOString().slice(0, 16));
-        setIsEditModalOpen(true);
+        if (rem) {
+            // Редактирование существующего
+            setEditTitle(rem.title);
+            setEditDesc(rem.description || '');
+            setEditType(rem.type);
+            const d = new Date(rem.eventDate);
+            d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+            setEditDate(d.toISOString().slice(0, 16));
+        } else {
+            // Создание нового
+            setEditTitle('');
+            setEditDesc('');
+            setEditType('once');
+            
+            // Устанавливаем текущую дату и время 00:01
+            const now = new Date();
+            // Форматируем дату в YYYY-MM-DD
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            // Устанавливаем время 00:01
+            const timeString = '00:01';
+            setEditDate(`${year}-${month}-${day}T${timeString}`);
+        }
+        setIsEventModalOpen(true);
     };
 
-    const saveEdit = async (e) => {
+    const saveEvent = async (e) => {
         e.preventDefault();
         if (!window.electronAPI) return;
         
-        const updated = reminders.map(r => r.id === editingRem.id ? { 
-            ...r, 
-            title: editTitle, 
-            description: editDesc, 
-            eventDate: new Date(editDate).getTime() 
-        } : r);
+        const timestamp = new Date(editDate).getTime();
+        let updated;
+
+        if (editingRem) {
+            // Обновление существующего
+            updated = reminders.map(r => r.id === editingRem.id ? { 
+                ...r, 
+                title: editTitle, 
+                description: editDesc, 
+                type: editType, 
+                eventDate: timestamp 
+            } : r);
+        } else {
+            // Создание нового
+            const newRem = { 
+                id: Date.now().toString(), 
+                title: editTitle, 
+                description: editDesc, 
+                type: editType, 
+                eventDate: timestamp 
+            };
+            updated = [...reminders, newRem];
+        }
         
         await window.electronAPI.saveReminders(updated);
         onBackgroundSync();
-        setIsEditModalOpen(false);
+        setIsEventModalOpen(false);
         loadData();
     };
 
@@ -120,45 +160,66 @@ export default function Dashboard({ syncTrigger, onBackgroundSync, onToggleSideb
         week: reminders.filter(r => r.eventDate >= dayAfterTomorrowStart && r.eventDate < nextWeekStart)
     };
 
-    const renderSection = (title, items, color) => {
-        if (items.length === 0) return null;
+    // Добавили параметр hideIfEmpty
+    const renderSection = (title, items, color, hideIfEmpty = false) => {
+        // Если секция должна скрываться при пустоте (для Просроченных)
+        if (hideIfEmpty && items.length === 0) return null;
+
         return (
-            <div className="dash-section">
+            <div className="dash-section" key={title}>
                 <h2 style={{ color }}>{title}</h2>
-                <div className="dash-section-list">
-                    {items.map(rem => (
-                        <div key={rem.id} className="dash-event-card" style={{ borderLeftColor: color }}>
-                            <div className="dash-card-info">
-                                <h4>{rem.title}</h4>
-                                <span>{new Date(rem.eventDate).toLocaleString('ru-RU')}</span>
-                            </div>
-                            <div className="dash-card-actions">
-                                {rem.type !== 'once' && (
-                                    <button title="Пропустить" onClick={() => handleSkip(rem)}>
-                                        <IconSkip size={16} />
+                {/* Добавили контейнер с бордером */}
+                <div
+                    className="dash-section-box"
+                    // style={{ borderColor: color }}
+                >
+                    {items.length === 0 ? (
+                        <div className="dash-empty-msg">Нет событий</div>
+                    ) : (
+                        items.map(rem => (
+                            <div key={rem.id} className="dash-event-card" style={{ borderLeftColor: color }}>
+                                <div className="dash-card-info">
+                                    <h4 style={{ color: color }}>{rem.title}</h4>
+                                    <span>{new Date(rem.eventDate).toLocaleString('ru-RU').slice(0, 10)}</span>
+                                </div>
+                                <div className="dash-card-actions">
+                                    {rem.type !== 'once' && (
+                                        <button title="Пропустить" onClick={() => handleSkip(rem)}>
+                                            <IconSkip size={16} />
+                                        </button>
+                                    )}
+                                    <button title="В задачи" onClick={() => copyToTasks(rem)}>
+                                        <IconCopy size={16} />
                                     </button>
-                                )}
-                                <button title="В задачи" onClick={() => copyToTasks(rem)}>
-                                    <IconCopy size={16} />
-                                </button>
-                                <button title="Редактировать" onClick={() => openEdit(rem)}>
-                                    <IconEdit size={16} color="#3498db" />
-                                </button>
-                                <button title="Удалить" onClick={() => handleDelete(rem.id)}>
-                                    <IconDelete size={16} color="#e74c3c" />
-                                </button>
+                                    <button title="Редактировать" onClick={() => openEventModal(rem)}>
+                                        <IconEdit size={16} color="#3498db" />
+                                    </button>
+                                    <button title="Удалить" onClick={() => handleDelete(rem.id)}>
+                                        <IconDelete size={16} color="#e74c3c" />
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ))
+                    )}
                 </div>
             </div>
         );
     };
 
+    // Меню быстрых действий для верхней панели
+    const quickActions = [
+        {
+            label: 'Создать событие',
+            icon: <IconAdd size={16} strokeWidth={2.5} />,
+            onClick: () => openEventModal(null)
+        }
+    ];
+
     return (
         <div className="dashboard-wrapper">
-            <TopPanel title="Главная" onMenuClick={onToggleSidebar}>
+            <TopPanel title="Dashboard" onMenuClick={onToggleSidebar}>
                 <TopPanelActions 
+                    actions={quickActions}
                     onSettingsClick={() => setIsSettingsOpen(true)}
                     settingsButtonTitle="Настройки цветов"
                 />
@@ -166,18 +227,17 @@ export default function Dashboard({ syncTrigger, onBackgroundSync, onToggleSideb
 
             <div className="dashboard-content">
                 <div className="dashboard-sections">
-                    {renderSection("Пропущенные", sections.past, settings.colors.past)}
+                    {/* Просроченные скрываем, если пусто (hideIfEmpty = true) */}
+                    {renderSection("Пропущенные", sections.past, settings.colors.past, true)}
+                    
+                    {/* Остальные показываем всегда */}
                     {renderSection("Сегодня", sections.today, settings.colors.today)}
                     {renderSection("Завтра", sections.tomorrow, settings.colors.tomorrow)}
                     {renderSection("На этой неделе", sections.week, settings.colors.week)}
-                    
-                    {reminders.length > 0 && sections.past.length === 0 && sections.today.length === 0 && sections.tomorrow.length === 0 && sections.week.length === 0 && (
-                        <p style={{ color: '#64748b', textAlign: 'center', marginTop: '20px' }}>Нет событий на ближайшую неделю.</p>
-                    )}
                 </div>
             </div>
 
-            {/* Модалка настроек цветов (ИСПОЛЬЗУЕМ КОМПОНЕНТ) */}
+            {/* Модалка настроек цветов */}
             <Modal 
                 isOpen={isSettingsOpen} 
                 onClose={() => setIsSettingsOpen(false)} 
@@ -205,13 +265,13 @@ export default function Dashboard({ syncTrigger, onBackgroundSync, onToggleSideb
                 </button>
             </Modal>
 
-            {/* Модалка редактирования (ИСПОЛЬЗУЕМ КОМПОНЕНТ) */}
+            {/* Модалка создания/редактирования события */}
             <Modal 
-                isOpen={isEditModalOpen} 
-                onClose={() => setIsEditModalOpen(false)} 
-                title="Редактировать событие"
+                isOpen={isEventModalOpen} 
+                onClose={() => setIsEventModalOpen(false)} 
+                title={editingRem ? 'Редактировать событие' : 'Новое событие'}
             >
-                <form onSubmit={saveEdit}>
+                <form onSubmit={saveEvent}>
                     <div className="form-group">
                         <label>Название</label>
                         <input type="text" value={editTitle} onChange={e => setEditTitle(e.target.value)} required />
@@ -221,11 +281,19 @@ export default function Dashboard({ syncTrigger, onBackgroundSync, onToggleSideb
                         <textarea value={editDesc} onChange={e => setEditDesc(e.target.value)} rows="3" />
                     </div>
                     <div className="form-group">
+                        <label>Тип</label>
+                        <select value={editType} onChange={e => setEditType(e.target.value)}>
+                            <option value="once">Разовое</option>
+                            <option value="monthly">Ежемесячное</option>
+                            <option value="yearly">Ежегодное</option>
+                        </select>
+                    </div>
+                    <div className="form-group">
                         <label>Дата и время</label>
                         <input type="datetime-local" value={editDate} onChange={e => setEditDate(e.target.value)} required />
                     </div>
                     <div className="modal-actions" style={{ display: 'flex', gap: '10px' }}>
-                        <button type="button" className="btn-secondary" onClick={() => setIsEditModalOpen(false)} style={{ flex: 1 }}>Отмена</button>
+                        <button type="button" className="btn-secondary" onClick={() => setIsEventModalOpen(false)} style={{ flex: 1 }}>Отмена</button>
                         <button type="submit" className="btn-primary" style={{ flex: 1 }}>Сохранить</button>
                     </div>
                 </form>
